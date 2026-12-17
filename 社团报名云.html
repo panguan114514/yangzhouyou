@@ -801,6 +801,76 @@ body.is-guest .auth-gate{ display: flex; }
   .auth-gate h3{ font-size: 18px; }
 }
 
+
+/* SECTION: clubs */
+.clubs-section{ padding: clamp(4px,1.5vw,16px) 0 clamp(18px,3vw,28px); }
+.clubs-head{
+  display:flex; align-items:flex-end; justify-content:space-between;
+  gap:20px; flex-wrap:wrap; margin-bottom:13px;
+}
+.clubs-head h2{ margin:3px 0 0; font-family:var(--serif); font-size:clamp(22px,2.5vw,32px); font-weight:500; letter-spacing:-.02em; }
+.clubs-head p{ max-width:38em; margin:0; color:var(--ink-2); font-size:11px; line-height:1.7; }
+.club-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.club-card{
+  display:flex; flex-direction:column; gap:6px;
+  padding:13px 14px; border:1px solid var(--line); border-radius:12px;
+  background:rgba(255,255,255,.68);
+  border-top:3px solid var(--club-color,var(--accent));
+  box-shadow:0 1px 2px rgba(30,42,51,.03);
+}
+.club-card__top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.club-card__name{ font-family:var(--serif); font-size:17px; font-weight:600; }
+.club-card__tagline{ color:var(--club-color,var(--accent)); font-size:9px; letter-spacing:.04em; }
+.club-card__intro{ margin:0; color:var(--ink-2); font-size:10.5px; line-height:1.65; }
+.club-card__require{ margin:0; color:var(--ink-3); font-size:10px; line-height:1.65; }
+.club-card__require b{ color:var(--ink-2); font-weight:650; }
+.club-card__pick{
+  align-self:flex-start; margin-top:2px; min-height:25px; padding:0 8px;
+  border:1px solid var(--line); border-radius:999px; background:#fff;
+  color:var(--ink-2); font-size:9px;
+}
+.club-card__pick:hover{ border-color:var(--club-color,var(--accent)); color:var(--club-color,var(--accent)); }
+.club-requirement{
+  margin-top:12px; padding:10px 12px;
+  border:1px solid #d9e7df; border-radius:10px;
+  background:#f7fbf8;
+}
+.club-requirement.has-error{ border-color:#e3b7ad; background:#fffaf8; }
+.club-requirement__head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.club-requirement__head .mono{ color:var(--accent); font-size:8px; letter-spacing:.08em; }
+.club-requirement__head strong{ font-size:11px; }
+.club-requirement p{ margin:5px 0 0; color:var(--ink-2); font-size:10px; line-height:1.65; }
+.agree{ display:flex; align-items:flex-start; gap:6px; margin-top:8px; color:var(--ink-2); font-size:10px; line-height:1.5; cursor:pointer; }
+.agree input{ margin:2px 0 0; accent-color:var(--accent); }
+@media (max-width:900px){
+  .club-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:560px){
+  .club-grid{ grid-template-columns:1fr; }
+  .clubs-head{ align-items:flex-start; }
+  .club-card{ padding:12px; }
+}
+
+
+/* SECTION: email otp */
+.email-row, .email-code-row{ display:flex; gap:7px; align-items:stretch; }
+.email-row .input, .email-code-row .input{ flex:1 1 180px; min-width:0; }
+.email-code-row{ margin-top:7px; }
+.email-code-row[hidden]{ display:none; }
+.code-btn{
+  flex:0 0 auto; min-height:42px; padding:0 11px;
+  border:1px solid var(--line); border-radius:10px;
+  background:#fbfaf7; color:var(--ink-2); font-size:10px;
+  transition:border-color .15s, color .15s, background .15s;
+}
+.code-btn:hover:not(:disabled){ border-color:var(--accent); color:var(--accent); background:#fff; }
+.code-btn:disabled{ cursor:not-allowed; opacity:.55; }
+.email-status{ min-height:14px; margin:3px 0 0; color:var(--accent); font-size:10px; line-height:1.5; }
+.email-status.is-error{ color:var(--danger); }
+@media (max-width:560px){
+  .code-btn{ min-height:40px; padding:0 8px; font-size:9px; }
+}
+
 </style>
 </head>
 <body id="top" class="is-guest">
@@ -836,6 +906,19 @@ body.is-guest .auth-gate{ display: flex; }
           <span class="meta-pill">自动统计</span>
           <span class="meta-pill">跨设备同步</span>
         </div>
+      </div>
+    </section>
+
+    <section class="clubs-section" aria-labelledby="clubs-title">
+      <div class="container">
+        <div class="clubs-head">
+          <div>
+            <span class="eyebrow">CLUBS / 社团一览</span>
+            <h2 id="clubs-title">先看看，再决定去哪。</h2>
+          </div>
+          <p>每个社团的日常和成员要求都写在这里。选好后点「选这个」，再回到下面填报名卡。</p>
+        </div>
+        <div class="club-grid" id="club-grid"></div>
       </div>
     </section>
 
@@ -882,6 +965,20 @@ body.is-guest .auth-gate{ display: flex; }
                 <p class="field-error" id="contact-error" role="alert"></p>
               </div>
 
+              <div class="field field--full" data-field="email">
+                <div class="field__label"><label for="email">邮箱</label><span>EMAIL / 接收验证码</span></div>
+                <div class="email-row">
+                  <input class="input" id="email" name="email" type="email" maxlength="80" placeholder="name@example.com" autocomplete="email" aria-describedby="email-error">
+                  <button class="code-btn" type="button" id="send-code">发送验证码</button>
+                </div>
+                <div class="email-code-row" id="email-code-row" hidden>
+                  <input class="input" id="email-code" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位验证码" autocomplete="one-time-code">
+                  <button class="code-btn" type="button" id="verify-code">验证邮箱</button>
+                </div>
+                <p class="email-status" id="email-status" role="status"></p>
+                <p class="field-error" id="email-error" role="alert"></p>
+              </div>
+
               <div class="field" data-field="department">
                 <div class="field__label"><label for="department">意向社团</label><span>CLUB</span></div>
                 <select class="select" id="department" name="department" required aria-describedby="department-error">
@@ -916,6 +1013,19 @@ body.is-guest .auth-gate{ display: flex; }
               </div>
             </div>
 
+            <div class="club-requirement" id="club-requirement" hidden>
+              <div class="club-requirement__head">
+                <span class="mono">REQUIREMENTS / 成员要求</span>
+                <strong id="club-requirement-name"></strong>
+              </div>
+              <p id="club-requirement-text"></p>
+              <label class="agree">
+                <input type="checkbox" id="agree-requirements">
+                <span>我已阅读并愿意遵守该社团的成员要求</span>
+              </label>
+              <p class="field-error" id="agree-error" role="alert"></p>
+            </div>
+
             <div class="form-actions">
               <button class="submit-btn" type="submit">
                 提交报名
@@ -925,7 +1035,7 @@ body.is-guest .auth-gate{ display: flex; }
               </button>
               <button class="reset-btn" type="reset">清空</button>
             </div>
-            <p class="form-note">提交后会同步到云端；学生看不到名单和别人的联系方式。</p>
+            <p class="form-note">报名需要验证邮箱；提交后会同步到云端，学生看不到名单和别人的联系方式。</p>
           </form>
 
           <section class="card list-card" aria-labelledby="list-title">
@@ -1031,6 +1141,16 @@ body.is-guest .auth-gate{ display: flex; }
       var SESSION_KEY = 'clubAdminSessionV1';
       var DEPARTMENTS = ['动漫社', '学习社', '英语社', '电竞社', '篮球社', '摄影社', '其他'];
       var GRADES = ['2023级', '2024级', '2025级', '2026级'];
+      var CLUB_INFO = {
+        '动漫社': { tagline: '追番 · 画画 · 出展', intro: '一起看新番、聊角色、画同人和做展台。不会画画也没关系，欢迎来玩。', requirement: '喜欢动画、漫画、轻小说或视觉创作，愿意参加至少一次社团活动；不要求绘画基础。' },
+        '学习社': { tagline: '自习 · 互助 · 竞赛', intro: '约自习、互相讲题，也会组织学科竞赛和期末复习。', requirement: '愿意分享学习方法，能保证每周参加一次自习或互助活动；不要求成绩排名。' },
+        '英语社': { tagline: '口语 · 四六级 · 阅读', intro: '英语角、四六级互助、电影和阅读分享，重点是敢开口。', requirement: '愿意开口交流，不限英语水平；能参加每两周一次的口语角或线上打卡。' },
+        '电竞社': { tagline: '校内赛 · 观赛 · 战术', intro: '组织校内友谊赛、一起看比赛、交流战术和复盘。', requirement: '友善竞技、不辱骂队友，能参加训练或赛事；游戏项目以社团当期通知为准。' },
+        '篮球社': { tagline: '训练 · 友谊赛 · 约球', intro: '固定训练、院系友谊赛和周末约球，欢迎不同水平的同学。', requirement: '热爱篮球，能参加每周基础训练；有旧伤请提前说明，安全第一。' },
+        '摄影社': { tagline: '外拍 · 修图 · 投稿', intro: '校园外拍、修图交流、影展和作品投稿。', requirement: '有相机或手机都可以，愿意参加外拍并提交至少一次作品；不要求专业基础。' },
+        '其他': { tagline: '还没想好？', intro: '没有确定方向，或想了解尚未列出的社团，可以先报名。', requirement: '填写真实联系方式，愿意等待负责人回访；后续再确认具体社团。' }
+      };
+
       var DEPT_COLORS = {
         '动漫社': { color: '#b4477a', soft: '#f8e6ef' },
         '学习社': { color: '#3b6ea5', soft: '#e8f0f8' },
@@ -1047,6 +1167,20 @@ body.is-guest .auth-gate{ display: flex; }
       var departmentInput = document.getElementById('department');
       var gradeInput = document.getElementById('grade');
       var noteInput = document.getElementById('note');
+      var emailInput = document.getElementById('email');
+      var emailCodeInput = document.getElementById('email-code');
+      var emailCodeRow = document.getElementById('email-code-row');
+      var sendCodeBtn = document.getElementById('send-code');
+      var verifyCodeBtn = document.getElementById('verify-code');
+      var emailStatus = document.getElementById('email-status');
+      var emailError = document.getElementById('email-error');
+      var emailField = document.querySelector('[data-field="email"]');
+      var clubGrid = document.getElementById('club-grid');
+      var clubRequirement = document.getElementById('club-requirement');
+      var clubRequirementName = document.getElementById('club-requirement-name');
+      var clubRequirementText = document.getElementById('club-requirement-text');
+      var agreeInput = document.getElementById('agree-requirements');
+      var agreeError = document.getElementById('agree-error');
       var nameField = document.querySelector('[data-field="name"]');
       var contactField = document.querySelector('[data-field="contact"]');
       var departmentField = document.querySelector('[data-field="department"]');
@@ -1097,7 +1231,10 @@ body.is-guest .auth-gate{ display: flex; }
         accessToken: '',
         refreshToken: '',
         adminEmail: '',
-        submitting: false
+        submitting: false,
+        studentToken: '',
+        studentEmail: '',
+        studentUserId: ''
       };
 
       function safeGet() {
@@ -1191,6 +1328,8 @@ body.is-guest .auth-gate{ display: flex; }
           body: JSON.stringify({ email: email, password: password })
         }).then(function (data) {
           if (!data || !data.access_token) throw new Error('登录失败，请检查账号密码');
+          var role = data.user && data.user.app_metadata && data.user.app_metadata.role;
+          if (role !== 'admin') throw new Error('这个账号不是管理员，不能查看名单');
           state.accessToken = data.access_token;
           state.refreshToken = data.refresh_token || '';
           state.adminEmail = (data.user && data.user.email) || email;
@@ -1246,8 +1385,88 @@ body.is-guest .auth-gate{ display: flex; }
       function clearErrors() {
         setError(nameField, nameError, '');
         setError(contactField, contactError, '');
+        setError(emailField, emailError, '');
         setError(departmentField, departmentError, '');
         setError(gradeField, gradeError, '');
+        if (clubRequirement && clubRequirement.hidden === false) setError(clubRequirement, agreeError, '');
+      }
+
+      function resetEmailVerification(){
+        state.studentToken = '';
+        state.studentEmail = '';
+        state.studentUserId = '';
+        emailInput.readOnly = false;
+        emailCodeInput.value = '';
+        emailCodeRow.hidden = true;
+        emailStatus.textContent = '';
+        emailStatus.classList.remove('is-error');
+        sendCodeBtn.disabled = false;
+        sendCodeBtn.textContent = '发送验证码';
+        verifyCodeBtn.disabled = false;
+        verifyCodeBtn.textContent = '验证邮箱';
+        setError(emailField, emailError, '');
+      }
+
+      function sendEmailCode(){
+        var email = emailInput.value.trim().toLowerCase();
+        if (!email) { setError(emailField, emailError, '请填写邮箱'); emailInput.focus(); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError(emailField, emailError, '邮箱格式不对'); emailInput.focus(); return; }
+        setError(emailField, emailError, '');
+        resetEmailVerification();
+        sendCodeBtn.disabled = true;
+        sendCodeBtn.textContent = '发送中…';
+        api('/auth/v1/otp', {
+          method: 'POST',
+          token: SUPABASE_KEY,
+          body: JSON.stringify({ email: email, create_user: true })
+        }).then(function () {
+          emailCodeRow.hidden = false;
+          emailCodeInput.value = '';
+          emailStatus.textContent = '验证码已发送到邮箱，请查收（10 分钟内有效）';
+          emailCodeInput.focus();
+          showToast('验证码已发送，请查收邮箱', 'success');
+        }).catch(function (error) {
+          emailStatus.textContent = '发送失败：' + error.message;
+          emailStatus.classList.add('is-error');
+          showToast('发送验证码失败：' + error.message, 'error');
+        }).then(function () {
+          sendCodeBtn.disabled = false;
+          sendCodeBtn.textContent = '重新发送';
+        });
+      }
+
+      function verifyEmailCode(){
+        var email = emailInput.value.trim().toLowerCase();
+        var code = emailCodeInput.value.trim();
+        if (!/^\d{6}$/.test(code)) {
+          setError(emailField, emailError, '请输入 6 位邮箱验证码');
+          emailCodeInput.focus();
+          return;
+        }
+        setError(emailField, emailError, '');
+        verifyCodeBtn.disabled = true;
+        verifyCodeBtn.textContent = '验证中…';
+        api('/auth/v1/verify', {
+          method: 'POST',
+          token: SUPABASE_KEY,
+          body: JSON.stringify({ type: 'email', email: email, token: code })
+        }).then(function (data) {
+          if (!data || !data.access_token || !data.user) throw new Error('验证失败，请重新获取验证码');
+          state.studentToken = data.access_token;
+          state.studentEmail = email;
+          state.studentUserId = data.user.id;
+          emailInput.readOnly = true;
+          emailCodeRow.hidden = true;
+          emailStatus.textContent = '邮箱已验证：' + email;
+          emailStatus.classList.remove('is-error');
+          showToast('邮箱验证成功，可以提交报名了', 'success');
+        }).catch(function (error) {
+          setError(emailField, emailError, '验证码不对或已过期：' + error.message);
+          showToast('邮箱验证失败：' + error.message, 'error');
+        }).then(function () {
+          verifyCodeBtn.disabled = false;
+          verifyCodeBtn.textContent = '验证邮箱';
+        });
       }
 
       function readForm() {
@@ -1255,6 +1474,7 @@ body.is-guest .auth-gate{ display: flex; }
         var record = {
           name: nameInput.value.trim(),
           contact: contactInput.value.trim(),
+          email: emailInput.value.trim().toLowerCase(),
           department: departmentInput.value,
           grade: gradeInput.value,
           note: noteInput.value.trim()
@@ -1272,6 +1492,16 @@ body.is-guest .auth-gate{ display: flex; }
           setError(contactField, contactError, '联系方式太短，请写完整');
           firstInvalid = firstInvalid || contactInput;
         }
+        if (!record.email) {
+          setError(emailField, emailError, '请填写邮箱');
+          firstInvalid = firstInvalid || emailInput;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(record.email)) {
+          setError(emailField, emailError, '邮箱格式不对');
+          firstInvalid = firstInvalid || emailInput;
+        } else if (!state.studentToken || state.studentEmail.toLowerCase() !== record.email) {
+          setError(emailField, emailError, '请先获取并验证邮箱验证码');
+          firstInvalid = firstInvalid || emailInput;
+        }
         if (!record.department) {
           setError(departmentField, departmentError, '请选择社团');
           firstInvalid = firstInvalid || departmentInput;
@@ -1279,6 +1509,11 @@ body.is-guest .auth-gate{ display: flex; }
         if (!record.grade) {
           setError(gradeField, gradeError, '请选择年级');
           firstInvalid = firstInvalid || gradeInput;
+        }
+
+        if (departmentInput.value && !agreeInput.checked) {
+          setError(clubRequirement, agreeError, '请先阅读并勾选成员要求');
+          firstInvalid = firstInvalid || agreeInput;
         }
 
         return { record: record, firstInvalid: firstInvalid };
@@ -1517,6 +1752,67 @@ body.is-guest .auth-gate{ display: flex; }
         openLogin();
       }
 
+      function renderClubCards(){
+        if (!clubGrid) return;
+        clubGrid.innerHTML = '';
+        DEPARTMENTS.forEach(function(club){
+          var info = CLUB_INFO[club] || CLUB_INFO['其他'];
+          var color = DEPT_COLORS[club] || DEPT_COLORS['其他'];
+          var card = document.createElement('article');
+          card.className = 'club-card';
+          card.style.setProperty('--club-color', color.color);
+
+          var top = document.createElement('div');
+          top.className = 'club-card__top';
+          var name = document.createElement('strong');
+          name.className = 'club-card__name';
+          name.textContent = club;
+          var tagline = document.createElement('span');
+          tagline.className = 'club-card__tagline';
+          tagline.textContent = info.tagline;
+          top.appendChild(name);
+          top.appendChild(tagline);
+
+          var intro = document.createElement('p');
+          intro.className = 'club-card__intro';
+          intro.textContent = info.intro;
+          var req = document.createElement('p');
+          req.className = 'club-card__require';
+          var reqLabel = document.createElement('b');
+          reqLabel.textContent = '成员要求：';
+          req.appendChild(reqLabel);
+          req.appendChild(document.createTextNode(info.requirement));
+
+          var pick = document.createElement('button');
+          pick.type = 'button';
+          pick.className = 'club-card__pick';
+          pick.dataset.club = club;
+          pick.textContent = '选这个';
+
+          card.appendChild(top);
+          card.appendChild(intro);
+          card.appendChild(req);
+          card.appendChild(pick);
+          clubGrid.appendChild(card);
+        });
+      }
+
+      function syncClubRequirement(){
+        var club = departmentInput.value;
+        var info = CLUB_INFO[club];
+        if (!info) {
+          clubRequirement.hidden = true;
+          if (agreeInput) agreeInput.checked = false;
+          setError(clubRequirement, agreeError, '');
+          return;
+        }
+        clubRequirement.hidden = false;
+        clubRequirementName.textContent = club;
+        clubRequirementText.textContent = info.requirement;
+        if (agreeInput) agreeInput.checked = false;
+        setError(clubRequirement, agreeError, '');
+      }
+
       function renderAll() {
         renderStats();
         renderFilters();
@@ -1529,7 +1825,7 @@ body.is-guest .auth-gate{ display: flex; }
         var result = readForm();
         if (result.firstInvalid) {
           result.firstInvalid.focus();
-          var firstError = nameError.textContent || contactError.textContent || departmentError.textContent || gradeError.textContent;
+          var firstError = nameError.textContent || contactError.textContent || (emailError ? emailError.textContent : '') || departmentError.textContent || gradeError.textContent || (agreeError ? agreeError.textContent : '');
           if (firstError) showToast(firstError, 'error');
           return;
         }
@@ -1543,12 +1839,15 @@ body.is-guest .auth-gate{ display: flex; }
 
         api('/rest/v1/' + TABLE, {
           method: 'POST',
+          token: state.studentToken,
           headers: { 'Prefer': 'return=minimal' },
           body: JSON.stringify({
             name: record.name,
             club: record.department,
             grade: record.grade,
             contact: record.contact,
+            email: record.email,
+            user_id: state.studentUserId,
             note: record.note
           })
         }).then(function () {
@@ -1565,8 +1864,33 @@ body.is-guest .auth-gate{ display: flex; }
         });
       });
 
+      emailInput.addEventListener('input', function () {
+        setError(emailField, emailError, '');
+        if (state.studentToken && emailInput.value.trim().toLowerCase() !== state.studentEmail) {
+          resetEmailVerification();
+        }
+      });
+      sendCodeBtn.addEventListener('click', sendEmailCode);
+      verifyCodeBtn.addEventListener('click', verifyEmailCode);
+
+      agreeInput.addEventListener('change', function () {
+        if (agreeInput.checked) setError(clubRequirement, agreeError, '');
+      });
+
+      clubGrid.addEventListener('click', function (event) {
+        var pick = event.target.closest('[data-club]');
+        if (!pick) return;
+        departmentInput.value = pick.dataset.club;
+        syncClubRequirement();
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setError(departmentField, departmentError, '');
+        window.setTimeout(function(){ departmentInput.focus(); }, 250);
+      });
+
       form.addEventListener('reset', function () {
         clearErrors();
+        resetEmailVerification();
+        syncClubRequirement();
         window.setTimeout(function () { nameInput.focus(); }, 0);
       });
 
@@ -1580,6 +1904,7 @@ body.is-guest .auth-gate{ display: flex; }
         select.addEventListener('change', function () {
           if (select === departmentInput) setError(departmentField, departmentError, '');
           if (select === gradeInput) setError(gradeField, gradeError, '');
+          if (select === departmentInput) syncClubRequirement();
         });
       });
 
@@ -1673,6 +1998,8 @@ body.is-guest .auth-gate{ display: flex; }
         if (!confirmModal.hidden) closeConfirm();
       });
 
+      renderClubCards();
+      syncClubRequirement();
       setAdmin(false);
       renderAll();
       var saved = loadSession();
