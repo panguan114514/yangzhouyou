@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校园数字门户（总网页）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #f5f7ff;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(99, 102, 241, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+    html.dark {
+      --bg-base: #0b1120;
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(148, 163, 184, 0.18);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Bright Pastel Aurora Background */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      opacity: 0.55;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+    html.dark .aurora-blob {
+      opacity: 0.28;
+    }
+    .blob-1 { width: 520px; height: 520px; background: #93c5fd; top: -140px; left: -120px; }
+    .blob-2 { width: 480px; height: 480px; background: #f9a8d4; bottom: -120px; right: -100px; animation-delay: -6s; }
+    .blob-3 { width: 460px; height: 460px; background: #fde68a; top: 32%; left: 52%; transform: translate(-50%, -50%); animation-delay: -11s; }
+    .blob-4 { width: 380px; height: 380px; background: #a7f3d0; bottom: 18%; left: 10%; animation-delay: -4s; }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -28px) scale(1.06); }
+      100% { transform: translate(-28px, 32px) scale(0.96); }
+    }
+
+    /* Subtle dot grid texture */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 90% 75% at 50% 0%, black 45%, transparent 100%);
+    }
+
+    /* Glass Card + Spotlight */
+    .glass-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 30px -12px rgba(79, 70, 229, 0.14);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+      overflow: hidden;
+    }
+    .glass-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(99, 102, 241, 0.42);
+      box-shadow: 0 24px 48px -18px rgba(79, 70, 229, 0.26);
+    }
+
+    /* Mini Showcase Board inside each card */
+    .showcase-board {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-card:hover .showcase-board {
+      transform: scale(1.025);
+    }
+
+    /* Gradient Text */
+    .grad-text {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    html.dark .grad-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #a78bfa 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Intro Overlay Animations */
+    #intro-overlay {
+      background: linear-gradient(135deg, #eef6ff 0%, #f5efff 48%, #fff1f5 100%);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    html.dark #intro-overlay {
+      background: linear-gradient(135deg, #0b1120 0%, #171230 50%, #1e1326 100%);
+    }
+    #intro-overlay.hidden-intro {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .scene-enter {
+      animation: sceneIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sceneIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.96); filter: blur(4px); }
+      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 2.4s ease-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.75; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .fade-up {
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  
+    /* Showreel Cinematic Motion Graphics */
+    .reel-float-l { animation: reelFloatL 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .reel-float-r { animation: reelFloatR 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .reel-pop { animation: reelPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .reel-fan-1 { animation: reelFan1 0.85s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .reel-fan-2 { animation: reelFan2 0.85s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .reel-fan-3 { animation: reelFan3 0.85s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .reel-bar { animation: reelBar 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; transform-origin: bottom; }
+    .reel-shimmer {
+      background-size: 220% auto;
+      animation: reelShimmer 2.8s linear infinite;
+    }
+    .reel-orbit {
+      animation: reelOrbit 6s ease-in-out infinite alternate;
+    }
+    @keyframes reelFloatL {
+      from { opacity: 0; transform: translateX(-60px) rotate(-10deg) scale(0.88); }
+      to   { opacity: 1; transform: translateX(0) rotate(-3.5deg) scale(1); }
+    }
+    @keyframes reelFloatR {
+      from { opacity: 0; transform: translateX(60px) rotate(10deg) scale(0.88); }
+      to   { opacity: 1; transform: translateX(0) rotate(3.5deg) scale(1); }
+    }
+    @keyframes reelPop {
+      0%   { opacity: 0; transform: scale(0.55) translateY(18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes reelFan1 {
+      from { opacity: 0; transform: translate(20px, 40px) rotate(0deg) scale(0.8); }
+      to   { opacity: 1; transform: translate(-18px, 6px) rotate(-8deg) scale(0.95); }
+    }
+    @keyframes reelFan2 {
+      from { opacity: 0; transform: translateY(50px) scale(0.8); }
+      to   { opacity: 1; transform: translateY(-6px) scale(1.04); }
+    }
+    @keyframes reelFan3 {
+      from { opacity: 0; transform: translate(-20px, 40px) rotate(0deg) scale(0.8); }
+      to   { opacity: 1; transform: translate(18px, 6px) rotate(8deg) scale(0.95); }
+    }
+    @keyframes reelBar {
+      from { transform: scaleY(0.08); opacity: 0.3; }
+      to   { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes reelShimmer {
+      to { background-position: 220% center; }
+    }
+    @keyframes reelOrbit {
+      from { transform: translateY(-6px) rotate(-2deg); }
+      to   { transform: translateY(6px) rotate(2deg); }
+    }
+    .reel-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 55px -16px rgba(79, 70, 229, 0.25), 0 8px 20px -8px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(20px);
+    }
+    html.dark .reel-card {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen">
+
+  <!-- Background Atmosphere -->
+  <div class="aurora">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+    <div class="aurora-blob blob-4"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <!-- Bright Luminous 15-Second Opening Sequence -->
+  <div id="intro-overlay" class="fixed inset-0 z-50 flex flex-col justify-between text-slate-900 dark:text-white overflow-hidden">
+    <canvas id="intro-canvas" class="absolute inset-0 w-full h-full"></canvas>
+    <video id="custom-intro-video" class="hidden absolute inset-0 w-full h-full object-cover" playsinline></video>
+
+    <!-- Top Bar inside Intro -->
+    <div class="relative z-10 flex items-center justify-between px-5 sm:px-8 pt-5 sm:pt-6">
+      <div class="flex items-center gap-2.5 bg-white/75 dark:bg-slate-900/60 backdrop-blur-md border border-indigo-200/70 dark:border-white/15 rounded-full px-3.5 py-1.5 shadow-sm">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+        </span>
+        <span class="text-xs sm:text-sm font-semibold tracking-wider text-slate-700 dark:text-slate-200">OPENING · 15S 开场片</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="intro-file-input" class="cursor-pointer inline-flex items-center gap-1.5 rounded-full bg-white/80 dark:bg-white/10 hover:bg-white text-slate-700 dark:text-slate-100 border border-indigo-200/70 dark:border-white/15 px-3 py-1.5 text-xs font-medium backdrop-blur-md shadow-sm transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">替换本地 MP4</span>
+        </label>
+        <input id="intro-file-input" type="file" accept="video/mp4,video/webm" class="hidden" />
+        <button id="btn-skip-intro" class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-sky-500 text-white hover:opacity-95 px-4 py-1.5 text-xs font-semibold shadow-md shadow-indigo-500/25 transition">
+          <span>跳过开场</span>
+          <i data-lucide="fast-forward" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Dynamic Chapter Stage -->
+    <div id="intro-stage" class="relative z-10 flex-1 flex items-center justify-center px-6 text-center">
+      <div id="scene-content" class="max-w-3xl mx-auto"></div>
+    </div>
+
+    <!-- Bottom Timeline Player Controls -->
+    <div class="relative z-10 px-5 sm:px-8 pb-6 sm:pb-8 max-w-4xl w-full mx-auto">
+      <div class="bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl border border-indigo-200/70 dark:border-white/15 rounded-2xl p-3.5 sm:p-4 shadow-xl shadow-indigo-500/10">
+        <!-- Chapter track -->
+        <div id="timeline-track" class="relative h-2.5 w-full rounded-full bg-indigo-100 dark:bg-white/15 cursor-pointer mb-3">
+          <div id="timeline-fill" class="h-full rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-pink-500 transition-[width] duration-75" style="width:0%"></div>
+          <div class="absolute top-1/2 -translate-y-1/2 left-[20%] w-1.5 h-1.5 rounded-full bg-white shadow"></div>
+          <div class="absolute top-1/2 -translate-y-1/2 left-[40%] w-1.5 h-1.5 rounded-full bg-white shadow"></div>
+          <div class="absolute top-1/2 -translate-y-1/2 left-[60%] w-1.5 h-1.5 rounded-full bg-white shadow"></div>
+          <div class="absolute top-1/2 -translate-y-1/2 left-[80%] w-1.5 h-1.5 rounded-full bg-white shadow"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2 sm:gap-2.5">
+            <button id="btn-play-pause" class="w-9 h-9 rounded-full bg-indigo-600 text-white hover:bg-indigo-500 flex items-center justify-center shadow-sm transition" aria-label="播放或暂停">
+              <i data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-restart-intro" class="w-9 h-9 rounded-full bg-indigo-50 dark:bg-white/10 hover:bg-indigo-100 dark:hover:bg-white/20 text-indigo-700 dark:text-slate-100 flex items-center justify-center transition" aria-label="重新播放">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-sound-toggle" class="w-9 h-9 rounded-full bg-indigo-50 dark:bg-white/10 hover:bg-indigo-100 dark:hover:bg-white/20 text-indigo-700 dark:text-slate-100 flex items-center justify-center transition" aria-label="声音开关">
+              <i data-lucide="volume-x" class="w-4 h-4"></i>
+            </button>
+            <span id="intro-time" class="text-xs sm:text-sm font-mono font-semibold text-slate-600 dark:text-slate-300 tabular-nums">00:00 / 00:15</span>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <span id="intro-chapter-label" class="hidden sm:inline text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 dark:bg-white/10 text-indigo-700 dark:text-sky-200 border border-indigo-200/60 dark:border-white/10">第 1 章 · 序幕</span>
+            <button id="btn-enter-now" class="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-sky-300 hover:text-indigo-500 inline-flex items-center gap-1 transition">
+              <span>进入总网页</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Portal Application -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Glass Navbar -->
+    <header class="sticky top-0 z-30 border-b border-indigo-200/60 dark:border-slate-700/60 bg-white/80 dark:bg-slate-950/75 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <a href="#top" class="flex items-center gap-3 shrink-0 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-500 to-pink-500 flex items-center justify-center shadow-md shadow-indigo-500/25 group-hover:scale-105 transition">
+            <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">校园数字门户</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">panguan114514.github.io/yangzhouyou</div>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-replay-intro" class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/20 transition">
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            <span>重播 15S 开场</span>
+          </button>
+          <button id="btn-theme-toggle" class="w-9 h-9 rounded-full border border-indigo-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition" aria-label="切换明暗主题" title="切换明暗主题">
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+          <button id="btn-open-add" class="inline-flex items-center gap-1 rounded-full border border-indigo-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-1.5 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">新增入口</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16">
+      <section class="text-center max-w-3xl mx-auto mb-10 sm:mb-12 fade-up">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-200 dark:border-indigo-400/30 bg-white/85 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 text-xs font-semibold shadow-sm mb-5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>在线作品聚合门户 · 已收录 <strong id="hero-count">9</strong> 个网页展示板</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white mb-4">
+          探索我的<span class="grad-text">校园数字空间</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
+          一站式汇集英语伴学、生存看板、生活管家、班费账本、社团报名、扬州记与个人名片。每个网页都配有专属微缩展示板，点击即可直达。
+        </p>
+
+        <!-- Stats Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-8">
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold grad-text">9</div>
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">在线网页</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">4</div>
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">主题分类</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="text-2xl sm:text-3xl font-extrabold text-pink-600 dark:text-pink-400">15s</div>
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">明亮开场片</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div id="stat-fav" class="text-2xl sm:text-3xl font-extrabold text-amber-500 dark:text-amber-400">0</div>
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">我的收藏</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & Smart Search Bar -->
+      <section class="mb-7 space-y-3">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+          <div class="relative w-full md:w-80 shrink-0">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="搜索站内网页或相关项目..."
+              class="w-full rounded-full pl-10 pr-9 py-2 text-sm bg-white/90 dark:bg-slate-900/70 text-slate-900 dark:text-white border border-indigo-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 shadow-sm transition"
+            />
+            <button id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 flex items-center justify-center transition" title="清空搜索">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Keyword Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400 mr-1 flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>热搜词：</span>
+            <button data-kw="英语" class="kw-chip px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/70 border border-indigo-100 dark:border-slate-700 hover:border-indigo-400 text-slate-600 dark:text-slate-300 font-medium transition">英语</button>
+            <button data-kw="看板" class="kw-chip px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/70 border border-indigo-100 dark:border-slate-700 hover:border-indigo-400 text-slate-600 dark:text-slate-300 font-medium transition">看板</button>
+            <button data-kw="班费" class="kw-chip px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/70 border border-indigo-100 dark:border-slate-700 hover:border-indigo-400 text-slate-600 dark:text-slate-300 font-medium transition">班费</button>
+            <button data-kw="社团" class="kw-chip px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/70 border border-indigo-100 dark:border-slate-700 hover:border-indigo-400 text-slate-600 dark:text-slate-300 font-medium transition">社团</button>
+            <button data-kw="扬州" class="kw-chip px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/70 border border-indigo-100 dark:border-slate-700 hover:border-indigo-400 text-slate-600 dark:text-slate-300 font-medium transition">扬州</button>
+            <button data-kw="节水" class="kw-chip px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-800/70 border border-indigo-100 dark:border-slate-700 hover:border-indigo-400 text-slate-600 dark:text-slate-300 font-medium transition">节水</button>
+          </div>
+          <span id="search-result-meta" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></span>
+        </div>
+
+        <!-- Related External Projects Search Panel (dynamic) -->
+        <div id="related-projects-panel" class="hidden glass-card rounded-2xl p-4 border border-indigo-200/80 dark:border-indigo-500/30 fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">
+                  搜索「<span id="related-kw-text" class="text-indigo-600 dark:text-indigo-300"></span>」的相关项目与教程
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">一键跳转到外部平台发现同主题开源网页与实战参考</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a id="link-gh-search" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold transition shadow-sm">
+                <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                <span>GitHub 项目</span>
+              </a>
+              <a id="link-gitee-search" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-500 text-xs font-semibold transition shadow-sm">
+                <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                <span>Gitee 中文项目</span>
+              </a>
+              <a id="link-bili-search" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500 text-white hover:bg-sky-400 text-xs font-semibold transition shadow-sm">
+                <i data-lucide="play-square" class="w-3.5 h-3.5"></i>
+                <span>B站教程</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Showcase Cards Grid -->
+      <section id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+      <!-- Bottom Note -->
+      <section class="mt-10 glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold text-slate-800 dark:text-slate-100">全部 9 个网页展示板已集齐</div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+              包含 GitHub Pages 上的 8 个本地页面与 1 个「节约用水公益宣传」外链页面。如需继续扩充，点右侧即可添加新卡片。
+            </p>
+          </div>
+        </div>
+        <button id="btn-add-from-note" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white px-4 py-2 text-xs font-semibold shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>继续新增入口</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-indigo-200/60 dark:border-slate-800 bg-white/50 dark:bg-slate-950/40 backdrop-blur-md py-6 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>校园数字门户 · 纯前端构建</span>
+        <a href="https://github.com/panguan114514/yangzhouyou" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i>
+          <span>查看 GitHub 仓库源码</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add New Site Modal -->
+  <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-md p-6 shadow-2xl border border-indigo-200 dark:border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="layout-grid" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+          <span>新增网页展示板</span>
+        </h2>
+        <button id="btn-close-modal" class="w-8 h-8 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="add-site-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">网页标题</label>
+          <input id="new-title" required type="text" placeholder="例如：社团风采墙" class="w-full rounded-xl px-3.5 py-2 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-indigo-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">访问地址（完整 URL）</label>
+          <input id="new-url" required type="url" placeholder="https://panguan114514.github.io/yangzhouyou/..." class="w-full rounded-xl px-3.5 py-2 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-indigo-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">所属分类</label>
+          <select id="new-category" class="w-full rounded-xl px-3.5 py-2 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-indigo-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none">
+            <option value="学习与看板">学习与看板</option>
+            <option value="校园与财务">校园与财务</option>
+            <option value="社团与活动">社团与活动</option>
+            <option value="个人与展示">个人与展示</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">一句话简介</label>
+          <input id="new-desc" type="text" placeholder="简短介绍这个网页的用途" class="w-full rounded-xl px-3.5 py-2 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-indigo-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-indigo-600 to-sky-500 text-white hover:opacity-95 shadow-sm transition">添加到门户</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none translate-y-2 rounded-full bg-slate-900 text-white px-4 py-2 text-xs font-medium shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-text">已复制</span>
+  </div>
+
+  <script>
+    const BASE_URL = "https://panguan114514.github.io/yangzhouyou/";
+    const STORAGE_FAV = "yzy_portal_favs_v1";
+    const STORAGE_CUSTOM = "yzy_portal_custom_sites_v1";
+
+    const DEFAULT_SITES = [
+      {
+        id: "english",
+        title: "工院英语伴学",
+        file: "index.html",
+        url: BASE_URL,
+        category: "学习与看板",
+        icon: "book-open",
+        gradient: "from-rose-500 to-orange-400",
+        tag: "主打推荐",
+        desc: "离线英语学习工具，涵盖救命词、校园词汇、语法测验与本地查词解析。"
+      },
+      {
+        id: "dashboard",
+        title: "大学生存看板",
+        file: "大学生存看板.html",
+        url: BASE_URL + "大学生存看板.html",
+        category: "学习与看板",
+        icon: "layout-dashboard",
+        gradient: "from-sky-500 to-indigo-500",
+        tag: "效率工具",
+        desc: "一站式查看学习节奏、任务清单与校园日常安排，规划清晰不焦虑。"
+      },
+      {
+        id: "life",
+        title: "生活小管家",
+        file: "index生活小管家.html",
+        url: BASE_URL + "index生活小管家.html",
+        category: "校园与财务",
+        icon: "home",
+        gradient: "from-emerald-500 to-teal-400",
+        tag: "日常实用",
+        desc: "贴心的校园生活助手，轻松打理日常开销、提醒事项与宿舍生活记录。"
+      },
+      {
+        id: "fee-new",
+        title: "班费管理（新版）",
+        file: "index班费.html",
+        url: BASE_URL + "index班费.html",
+        category: "校园与财务",
+        icon: "wallet",
+        gradient: "from-amber-500 to-orange-400",
+        tag: "账目透明",
+        desc: "清晰记录班级收支明细、余额汇总与活动支出，让班费管理更公开省心。"
+      },
+      {
+        id: "fee-class",
+        title: "班级班费明细",
+        file: "班级班费.html",
+        url: BASE_URL + "班级班费.html",
+        category: "校园与财务",
+        icon: "receipt",
+        gradient: "from-yellow-500 to-amber-500",
+        tag: "经典版本",
+        desc: "保留原版班级班费查询视图，方便对照核查历史收支与同学缴纳情况。"
+      },
+      {
+        id: "club-cloud",
+        title: "社团报名云",
+        file: "社团报名云.html",
+        url: BASE_URL + "社团报名云.html",
+        category: "社团与活动",
+        icon: "users",
+        gradient: "from-violet-500 to-purple-500",
+        tag: "互动报名",
+        desc: "社团招新与在线报名云端入口，快速浏览社团信息并完成报名登记。"
+      },
+      {
+        id: "yangzhou",
+        title: "扬州记",
+        file: "扬州.index.html",
+        url: BASE_URL + "扬州.index.html",
+        category: "个人与展示",
+        icon: "map-pin",
+        gradient: "from-cyan-500 to-blue-500",
+        tag: "最新上传",
+        desc: "记录扬州风物与见闻的特色展示页面，呈现精美的视觉排版效果。"
+      },
+      {
+        id: "intro",
+        title: "个人自我介绍",
+        file: "index自我介绍.html",
+        url: BASE_URL + "index自我介绍.html",
+        category: "个人与展示",
+        icon: "user-circle",
+        gradient: "from-pink-500 to-rose-400",
+        tag: "个人名片",
+        desc: "展示个人简介、兴趣标签与作品亮点的专属名片页面。"
+      },
+      {
+        id: "save-water",
+        title: "节约用水公益宣传",
+        file: "save-water-psa",
+        url: "https://save-water-psa.app.workbuddy.host/?sharecode=RMEXH5KHZO",
+        category: "社团与活动",
+        icon: "droplets",
+        gradient: "from-sky-500 to-cyan-500",
+        tag: "公益宣传",
+        desc: "以节约用水为主题的公益宣传互动网页，倡导珍惜水资源、共建绿色校园。"
+      }
+    ];
+
+    // Bespoke Mini Showcase Board HTML for each webpage
+    function renderShowcaseBoard(item) {
+      const chrome = `
+        <div class="flex items-center justify-between px-3 py-1.5 bg-white/80 dark:bg-slate-900/70 border-b border-black/5 dark:border-white/10">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[65%]">${escapeHtml(item.file || "preview.html")}</span>
+          <span class="w-4"></span>
+        </div>`;
+
+      let inner = "";
+      switch (item.id) {
+        case "english":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-rose-50 via-orange-50 to-amber-50 dark:from-rose-950/50 dark:to-orange-950/40 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[10px] font-bold">今日词卡 · B 级高频</span>
+                <span class="text-[10px] font-semibold text-orange-600 dark:text-orange-300">🔥 连续打卡</span>
+              </div>
+              <div class="bg-white/90 dark:bg-slate-900/80 rounded-xl p-2.5 shadow-sm border border-rose-200/60 dark:border-white/10 flex items-center justify-between">
+                <div>
+                  <div class="text-base font-extrabold text-slate-800 dark:text-white tracking-tight">shipment</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">n. 货物；装运 · /ˈʃɪpmənt/</div>
+                </div>
+                <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-500 to-orange-400 text-white flex items-center justify-center text-xs font-bold">EN</span>
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>今日复习进度</span><span class="font-semibold text-rose-600">5 / 8</span></div>
+                <div class="h-1.5 rounded-full bg-rose-200/70 overflow-hidden"><div class="h-full w-[62%] rounded-full bg-gradient-to-r from-rose-500 to-orange-400"></div></div>
+              </div>
+            </div>`;
+          break;
+
+        case "dashboard":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-sky-50 via-indigo-50 to-violet-50 dark:from-sky-950/50 dark:to-indigo-950/40 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-indigo-700 dark:text-indigo-300">本周任务与精力看板</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">状态在线</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg p-2 text-center shadow-sm"><div class="text-sm font-extrabold text-sky-600">12</div><div class="text-[9px] text-slate-500">已完成</div></div>
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg p-2 text-center shadow-sm"><div class="text-sm font-extrabold text-indigo-600">3</div><div class="text-[9px] text-slate-500">进行中</div></div>
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg p-2 text-center shadow-sm"><div class="text-sm font-extrabold text-violet-600">92%</div><div class="text-[9px] text-slate-500">达成率</div></div>
+              </div>
+              <div class="flex items-end gap-1.5 h-8 px-1">
+                <div class="flex-1 bg-sky-300/80 rounded-t h-[45%]"></div>
+                <div class="flex-1 bg-sky-400/85 rounded-t h-[70%]"></div>
+                <div class="flex-1 bg-indigo-400/90 rounded-t h-[58%]"></div>
+                <div class="flex-1 bg-indigo-500 rounded-t h-[95%]"></div>
+                <div class="flex-1 bg-violet-400 rounded-t h-[78%]"></div>
+                <div class="flex-1 bg-violet-500 rounded-t h-[88%]"></div>
+              </div>
+            </div>`;
+          break;
+
+        case "life":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 dark:from-emerald-950/50 dark:to-teal-950/40 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">校园日常小助手</span>
+                <span class="text-[10px] text-teal-600 dark:text-teal-300 font-semibold">今日清单</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg px-2.5 py-1.5 flex items-center justify-between shadow-sm">
+                  <span class="text-[10px] font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>日常作息打卡</span>
+                  <span class="text-[9px] text-emerald-600 font-bold">已完成</span>
+                </div>
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg px-2.5 py-1.5 flex items-center justify-between shadow-sm">
+                  <span class="text-[10px] font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-400"></span>宿舍水电与备忘</span>
+                  <span class="text-[9px] text-teal-600 font-bold">正常</span>
+                </div>
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg px-2.5 py-1.5 flex items-center justify-between shadow-sm">
+                  <span class="text-[10px] font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>今日花销小记</span>
+                  <span class="text-[9px] text-cyan-600 font-bold">已同步</span>
+                </div>
+              </div>
+            </div>`;
+          break;
+
+        case "fee-new":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 dark:from-amber-950/50 dark:to-orange-950/40 flex flex-col justify-between">
+              <div class="bg-white/90 dark:bg-slate-900/80 rounded-xl p-2.5 shadow-sm border border-amber-200/60 dark:border-white/10 flex items-center justify-between">
+                <div>
+                  <div class="text-[9px] text-slate-500">班费账本概览（新版）</div>
+                  <div class="text-sm font-extrabold text-amber-600">收支公开透明</div>
+                </div>
+                <span class="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-400 text-white text-[10px] font-bold">实时汇总</span>
+              </div>
+              <div class="space-y-1.5">
+                <div>
+                  <div class="flex justify-between text-[9px] text-slate-500 mb-0.5"><span>收入记录</span><span class="text-emerald-600 font-bold">稳定</span></div>
+                  <div class="h-1.5 rounded-full bg-amber-100 overflow-hidden"><div class="h-full w-[82%] bg-emerald-400 rounded-full"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[9px] text-slate-500 mb-0.5"><span>活动支出</span><span class="text-orange-500 font-bold">可控</span></div>
+                  <div class="h-1.5 rounded-full bg-amber-100 overflow-hidden"><div class="h-full w-[44%] bg-orange-400 rounded-full"></div></div>
+                </div>
+              </div>
+            </div>`;
+          break;
+
+        case "fee-class":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-yellow-50 via-amber-50 to-stone-50 dark:from-yellow-950/40 dark:to-amber-950/40 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-amber-700 dark:text-amber-300">班级班费历史明细表</span>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-200/60 text-amber-800 dark:text-amber-200 font-semibold">明细归档</span>
+              </div>
+              <div class="bg-white/90 dark:bg-slate-900/75 rounded-xl p-2 shadow-sm space-y-1.5 border border-amber-200/50 dark:border-white/10">
+                <div class="flex justify-between text-[10px] pb-1 border-b border-slate-100 dark:border-slate-800 font-semibold text-slate-400"><span>项目</span><span>状态</span></div>
+                <div class="flex justify-between text-[10px]"><span class="text-slate-700 dark:text-slate-200">班费缴纳核对</span><span class="text-emerald-600 font-bold">● 已记账</span></div>
+                <div class="flex justify-between text-[10px]"><span class="text-slate-700 dark:text-slate-200">班级活动物资</span><span class="text-amber-600 font-bold">● 已核销</span></div>
+                <div class="flex justify-between text-[10px]"><span class="text-slate-700 dark:text-slate-200">月度余额公示</span><span class="text-sky-600 font-bold">● 可查询</span></div>
+              </div>
+            </div>`;
+          break;
+
+        case "club-cloud":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50 dark:from-violet-950/50 dark:to-purple-950/40 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold">社团云端招新</span>
+                <span class="flex items-center gap-1 text-[10px] font-bold text-fuchsia-600"><span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>报名中</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg p-2 shadow-sm border border-violet-200/50 dark:border-white/10">
+                  <div class="text-[10px] font-bold text-violet-700 dark:text-violet-300">文艺 / 兴趣</div>
+                  <div class="text-[9px] text-slate-500 mt-0.5">在线登记 · 快捷筛选</div>
+                </div>
+                <div class="bg-white/90 dark:bg-slate-900/75 rounded-lg p-2 shadow-sm border border-fuchsia-200/50 dark:border-white/10">
+                  <div class="text-[10px] font-bold text-fuchsia-700 dark:text-fuchsia-300">学术 / 实践</div>
+                  <div class="text-[9px] text-slate-500 mt-0.5">招新资讯 · 一键直达</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex -space-x-1.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-400 border-2 border-white"></span>
+                  <span class="w-5 h-5 rounded-full bg-fuchsia-400 border-2 border-white"></span>
+                  <span class="w-5 h-5 rounded-full bg-indigo-400 border-2 border-white"></span>
+                  <span class="w-5 h-5 rounded-full bg-sky-400 border-2 border-white"></span>
+                </div>
+                <span class="text-[10px] text-slate-500 font-medium">多人在线协作入口</span>
+              </div>
+            </div>`;
+          break;
+
+        case "yangzhou":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-cyan-100 via-sky-50 to-blue-100 dark:from-cyan-950/60 dark:to-blue-950/50 relative flex flex-col justify-between overflow-hidden">
+              <div class="absolute -bottom-5 -right-5 w-28 h-28 rounded-full bg-cyan-300/35 blur-xl"></div>
+              <div class="flex items-center justify-between relative z-10">
+                <span class="px-2 py-0.5 rounded-full bg-white/85 dark:bg-slate-900/70 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold shadow-sm">城市风物志</span>
+                <span class="text-[10px] font-bold text-blue-600 dark:text-blue-300">NEW</span>
+              </div>
+              <div class="relative z-10">
+                <div class="text-xl font-extrabold tracking-wide text-slate-800 dark:text-white">扬州记</div>
+                <div class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">烟花三月 · 水韵风光与人文见闻</div>
+              </div>
+              <div class="flex gap-1.5 relative z-10">
+                <span class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/70 text-[9px] font-semibold text-cyan-700 dark:text-cyan-200">风光画卷</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/70 text-[9px] font-semibold text-blue-700 dark:text-blue-200">图文排版</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/70 text-[9px] font-semibold text-sky-700 dark:text-sky-200">城市印象</span>
+              </div>
+            </div>`;
+          break;
+
+        case "intro":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-pink-50 via-rose-50 to-orange-50 dark:from-pink-950/50 dark:to-rose-950/40 flex flex-col justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-500 to-rose-400 text-white font-extrabold flex items-center justify-center shadow-md text-sm">ME</div>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-800 dark:text-white">个人专属数字名片</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">简介 · 兴趣标签 · 作品集</div>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="h-2 w-5/6 rounded-full bg-pink-200/80 dark:bg-pink-900/60"></div>
+                <div class="h-2 w-2/3 rounded-full bg-rose-200/80 dark:bg-rose-900/60"></div>
+              </div>
+              <div class="flex gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/75 text-pink-600 text-[9px] font-bold border border-pink-200/60">校园创作</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/75 text-rose-600 text-[9px] font-bold border border-rose-200/60">网页设计</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/75 text-orange-600 text-[9px] font-bold border border-orange-200/60">持续更新</span>
+              </div>
+            </div>`;
+          break;
+
+        case "save-water":
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-sky-100 via-cyan-50 to-teal-100 dark:from-sky-950/60 dark:to-teal-950/50 relative flex flex-col justify-between overflow-hidden">
+              <div class="absolute -bottom-6 -right-4 w-28 h-28 rounded-full bg-cyan-300/40 blur-xl"></div>
+              <div class="flex items-center justify-between relative z-10">
+                <span class="px-2 py-0.5 rounded-full bg-white/85 dark:bg-slate-900/70 text-sky-700 dark:text-sky-300 text-[10px] font-bold shadow-sm">公益宣传 PSA</span>
+                <span class="text-[10px] font-bold text-teal-600 dark:text-teal-300">💧 绿色校园</span>
+              </div>
+              <div class="relative z-10">
+                <div class="text-lg font-extrabold tracking-tight text-slate-800 dark:text-white">珍惜每一滴水</div>
+                <div class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">节约用水 · 公益主题互动宣传页</div>
+              </div>
+              <div class="flex gap-1.5 relative z-10">
+                <span class="px-2 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/70 text-[9px] font-semibold text-sky-700 dark:text-sky-200">节水倡议</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/70 text-[9px] font-semibold text-cyan-700 dark:text-cyan-200">环保主题</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/85 dark:bg-slate-900/70 text-[9px] font-semibold text-teal-700 dark:text-teal-200">外部托管</span>
+              </div>
+            </div>`;
+          break;
+
+        default:
+          inner = `
+            <div class="p-3.5 h-36 bg-gradient-to-br from-indigo-50 via-sky-50 to-purple-50 dark:from-indigo-950/50 dark:to-purple-950/40 flex flex-col justify-between">
+              <span class="self-start px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">自定义网页展示板</span>
+              <div class="text-base font-extrabold text-slate-800 dark:text-white truncate">${escapeHtml(item.title)}</div>
+              <div class="flex gap-2">
+                <div class="h-2 flex-1 rounded-full bg-indigo-300/70"></div>
+                <div class="h-2 w-1/3 rounded-full bg-sky-300/70"></div>
+              </div>
+            </div>`;
+      }
+
+      return `<div class="showcase-board rounded-xl overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-sm mb-4">${chrome}${inner}</div>`;
+    }
+
+    const CATEGORIES = ["全部", "我的收藏", "学习与看板", "校园与财务", "社团与活动", "个人与展示"];
+
+    let state = {
+      activeCat: "全部",
+      search: "",
+      favs: loadJSON(STORAGE_FAV, []),
+      customSites: loadJSON(STORAGE_CUSTOM, [])
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+    function allSites() {
+      return [...DEFAULT_SITES, ...state.customSites];
+    }
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast("网址已复制到剪贴板")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("网址已复制到剪贴板"); } catch { showToast("请手动复制网址"); }
+      ta.remove();
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById("category-tabs");
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCat === cat;
+        const cls = active
+          ? "bg-gradient-to-r from-indigo-600 to-sky-500 text-white shadow-md shadow-indigo-500/20 border-transparent"
+          : "bg-white/85 dark:bg-slate-800/75 text-slate-700 dark:text-slate-200 border-indigo-200/70 dark:border-slate-700 hover:border-indigo-400";
+        return `<button data-cat="${escapeHtml(cat)}" class="cat-tab shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition ${cls}">${escapeHtml(cat)}</button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".cat-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeCat = btn.dataset.cat;
+          renderTabs();
+          renderCards();
+        });
+      });
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cards-grid");
+      const list = allSites();
+      document.getElementById("hero-count").textContent = list.length;
+      document.getElementById("stat-total").textContent = list.length;
+      document.getElementById("stat-fav").textContent = state.favs.length;
+
+      const q = state.search.trim().toLowerCase();
+      const filtered = list.filter(item => {
+        const matchCat =
+          state.activeCat === "全部" ||
+          (state.activeCat === "我的收藏" ? state.favs.includes(item.id) : item.category === state.activeCat);
+        const matchQ = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || (item.file || "").toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || (q === "节水" && item.id === "save-water");
+        return matchCat && matchQ;
+      });
+
+      const clearBtn = document.getElementById("btn-clear-search");
+      const metaEl = document.getElementById("search-result-meta");
+      const relatedPanel = document.getElementById("related-projects-panel");
+
+      if (q) {
+        clearBtn.classList.remove("hidden");
+        metaEl.textContent = `站内找到 ${filtered.length} 个匹配网页`;
+        const kwEnc = encodeURIComponent(state.search.trim());
+        const kwHints = {
+          "英语": "英语学习 单词 html",
+          "看板": "dashboard 看板 html",
+          "班费": "班费 记账 网页",
+          "社团": "社团 报名 网页",
+          "扬州": "扬州 旅游 html",
+          "节水": "节约用水 公益 html"
+        };
+        const extQ = encodeURIComponent(kwHints[state.search.trim()] || (state.search.trim() + " html 网页"));
+        document.getElementById("related-kw-text").textContent = state.search.trim();
+        document.getElementById("link-gh-search").href = `https://github.com/search?q=${extQ}&type=repositories`;
+        document.getElementById("link-gitee-search").href = `https://so.gitee.com/?q=${kwEnc}`;
+        document.getElementById("link-bili-search").href = `https://search.bilibili.com/all?keyword=${extQ}`;
+        relatedPanel.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+        metaEl.textContent = "";
+        relatedPanel.classList.add("hidden");
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-10 text-center">
+            <i data-lucide="inbox" class="w-10 h-10 text-slate-400 mx-auto mb-3"></i>
+            <div class="font-bold mb-1">暂时没有匹配的网页</div>
+            <p class="text-xs text-slate-500">换个关键词搜索，或切换上方分类标签查看。</p>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const isFav = state.favs.includes(item.id);
+        const isCustom = item.id.startsWith("custom_");
+        return `
+          <article class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col h-full fade-up" style="animation-delay:${Math.min(idx * 45, 360)}ms">
+            ${renderShowcaseBoard(item)}
+
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${escapeHtml(item.gradient || "from-indigo-500 to-sky-500")} flex items-center justify-center shadow-sm shrink-0">
+                  <i data-lucide="${escapeHtml(item.icon || "globe")}" class="w-4 h-4 text-white"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</h3>
+                  <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200">${escapeHtml(item.tag || item.category)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-fav="${escapeHtml(item.id)}" class="btn-fav w-8 h-8 rounded-full hover:bg-amber-50 dark:hover:bg-slate-800 flex items-center justify-center transition ${isFav ? "text-amber-500" : "text-slate-400"}" title="收藏">
+                  <i data-lucide="star" class="w-4 h-4 ${isFav ? "fill-amber-400" : ""}"></i>
+                </button>
+                ${isCustom ? `<button data-del="${escapeHtml(item.id)}" class="btn-del w-8 h-8 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/20 text-slate-400 hover:text-rose-500 flex items-center justify-center transition" title="移除"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ""}
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4 flex-1">${escapeHtml(item.desc)}</p>
+
+            <div class="flex items-center gap-2 pt-3 border-t border-slate-200/80 dark:border-slate-700/70">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white text-xs sm:text-sm font-semibold py-2.5 transition shadow-sm">
+                <span>进入网页</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+              <button data-copy="${escapeHtml(item.url)}" class="btn-copy px-3 py-2.5 rounded-xl border border-indigo-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-medium inline-flex items-center gap-1 transition" title="复制链接">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>`;
+      }).join("");
+
+      grid.querySelectorAll(".btn-fav").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.fav;
+          if (state.favs.includes(id)) {
+            state.favs = state.favs.filter(x => x !== id);
+            showToast("已取消收藏");
+          } else {
+            state.favs.push(id);
+            showToast("已加入我的收藏");
+          }
+          saveJSON(STORAGE_FAV, state.favs);
+          renderCards();
+        });
+      });
+      grid.querySelectorAll(".btn-copy").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.copy));
+      });
+      grid.querySelectorAll(".btn-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.customSites = state.customSites.filter(s => s.id !== btn.dataset.del);
+          state.favs = state.favs.filter(id => id !== btn.dataset.del);
+          saveJSON(STORAGE_CUSTOM, state.customSites);
+          saveJSON(STORAGE_FAV, state.favs);
+          renderCards();
+          showToast("已移除自定义入口");
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- Bright Luminous 15-Second Opening Sequence ----------
+    const INTRO_DURATION = 15.0;
+    const SCENES = [
+      {
+        start: 0, end: 3, label: "第 1 章 · 序幕",
+        badge: "WELCOME TO MY DIGITAL CAMPUS",
+        title: "欢迎来到我的<br><span class='grad-text'>校园数字门户</span>",
+        sub: "15 秒明亮开场，带你快速浏览全部网页展示板",
+        accent: "#2563eb"
+      },
+      {
+        start: 3, end: 6, label: "第 2 章 · 学习成长",
+        badge: "STUDY & PRODUCTIVITY",
+        title: "工院英语伴学<br><span class='grad-text'>× 大学生存看板</span>",
+        sub: "离线背词、语法测验、任务规划，学习节奏一手掌握",
+        accent: "#7c3aed"
+      },
+      {
+        start: 6, end: 9, label: "第 3 章 · 校园生活",
+        badge: "CAMPUS & FINANCE",
+        title: "生活小管家<br><span class='grad-text'>× 班级班费账本</span>",
+        sub: "开销记录、透明账目、实用提醒，让校园日常更有序",
+        accent: "#059669"
+      },
+      {
+        start: 9, end: 12, label: "第 4 章 · 社团与展示",
+        badge: "CONNECT & SHOWCASE",
+        title: "社团报名云<br><span class='grad-text'>× 扬州记 × 自我介绍</span>",
+        sub: "从社团活动到城市画卷与个人名片，记录闪光瞬间",
+        accent: "#db2777"
+      },
+      {
+        start: 12, end: 15, label: "第 5 章 · 启程",
+        badge: "ALL SET · READY TO EXPLORE",
+        title: "9 个展示板已就绪<br><span class='grad-text'>点击即可直达</span>",
+        sub: "正在为你打开校园数字总导航门户…",
+        accent: "#d97706"
+      }
+    ];
+
+    let introPlaying = true;
+    let introElapsed = 0;
+    let introLastTs = null;
+    let introRaf = null;
+    let activeSceneIdx = -1;
+    let soundEnabled = false;
+    let audioCtx = null;
+    let usingCustomVideo = false;
+
+    const introOverlay = document.getElementById("intro-overlay");
+    const customVideo = document.getElementById("custom-intro-video");
+    const sceneContent = document.getElementById("scene-content");
+    const timelineFill = document.getElementById("timeline-fill");
+    const introTimeEl = document.getElementById("intro-time");
+    const introChapterEl = document.getElementById("intro-chapter-label");
+
+    function playChime(chord = [523.25, 659.25]) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const freqs = Array.isArray(chord) ? chord : [chord];
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, audioCtx.currentTime + i * 0.055);
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + i * 0.055 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.055 + 0.95);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.055);
+          osc.stop(audioCtx.currentTime + i * 0.055 + 1.0);
+        });
+      } catch {}
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.min(INTRO_DURATION, Math.floor(sec)));
+      return `00:${String(s).padStart(2, "0")}`;
+    }
+
+    function renderScene(idx) {
+      if (idx === activeSceneIdx) return;
+      activeSceneIdx = idx;
+      const sc = SCENES[idx];
+      if (!sc) return;
+      introChapterEl.textContent = sc.label;
+
+      const chords = [
+        [261.63, 329.63, 392.00],
+        [293.66, 369.99, 440.00],
+        [329.63, 392.00, 493.88],
+        [349.23, 440.00, 523.25],
+        [392.00, 493.88, 587.33, 783.99],
+      ];
+      playChime(chords[idx] || chords[0]);
+
+      if (idx === 0) {
+        sceneContent.innerHTML = `
+          <div class="scene-enter flex flex-col items-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/75 border border-indigo-200/80 dark:border-white/15 shadow-lg shadow-indigo-500/10 mb-5 reel-pop">
+              <span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-500 to-pink-500 animate-pulse"></span>
+              <span class="text-xs font-extrabold tracking-[0.22em] text-indigo-600 dark:text-sky-300">2026 SHOWREEL · 9 SITES</span>
+            </div>
+            <h2 class="text-4xl sm:text-7xl font-black tracking-tight leading-[1.08] mb-5">
+              <span class="text-slate-900 dark:text-white block">你好，这是我的</span>
+              <span class="grad-text reel-shimmer block mt-1">校园数字作品集</span>
+            </h2>
+            <p class="text-sm sm:text-lg font-medium text-slate-600 dark:text-slate-300 max-w-xl mb-7">
+              从英语伴学、校园管家到公益宣传，15 秒快速巡览全部 9 个网页
+            </p>
+            <div class="flex flex-wrap justify-center gap-2.5 reel-orbit">
+              <span class="reel-card px-3.5 py-1.5 rounded-full text-xs font-bold text-rose-600">📚 英语伴学</span>
+              <span class="reel-card px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-600">📊 生存看板</span>
+              <span class="reel-card px-3.5 py-1.5 rounded-full text-xs font-bold text-emerald-600">🏠 生活管家</span>
+              <span class="reel-card px-3.5 py-1.5 rounded-full text-xs font-bold text-cyan-600">💧 节水公益</span>
+              <span class="reel-card px-3.5 py-1.5 rounded-full text-xs font-bold text-pink-600">🌸 扬州记</span>
+            </div>
+          </div>`;
+      } else if (idx === 1) {
+        sceneContent.innerHTML = `
+          <div class="scene-enter w-full max-w-3xl mx-auto">
+            <div class="text-xs font-extrabold tracking-[0.22em] text-indigo-600 dark:text-indigo-300 mb-2">02 / 学习与效率</div>
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mb-8">把学习节奏<span class="grad-text">装进浏览器</span></h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+              <div class="reel-card reel-float-l rounded-2xl p-5 text-left">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-600 text-[11px] font-bold">工院英语伴学</span>
+                  <span class="text-xs font-bold text-orange-500">🔥 连续打卡</span>
+                </div>
+                <div class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">shipment</div>
+                <div class="text-xs text-slate-500 mb-4">n. 货物；装运 · /ˈʃɪpmənt/</div>
+                <div class="h-2 rounded-full bg-rose-100 overflow-hidden"><div class="h-full w-3/4 bg-gradient-to-r from-rose-500 to-orange-400 rounded-full"></div></div>
+                <div class="text-[11px] text-slate-400 mt-1.5 font-semibold">离线词包 · 语法测验 · 本地查词</div>
+              </div>
+              <div class="reel-card reel-float-r rounded-2xl p-5 text-left" style="animation-delay:0.12s">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-600 text-[11px] font-bold">大学生存看板</span>
+                  <span class="text-xs font-bold text-emerald-600">92% 达成</span>
+                </div>
+                <div class="flex items-end gap-2.5 h-24 px-1 mb-3">
+                  <div class="reel-bar flex-1 bg-sky-300 rounded-t-lg h-[48%]" style="animation-delay:0.15s"></div>
+                  <div class="reel-bar flex-1 bg-sky-400 rounded-t-lg h-[72%]" style="animation-delay:0.22s"></div>
+                  <div class="reel-bar flex-1 bg-indigo-400 rounded-t-lg h-[60%]" style="animation-delay:0.29s"></div>
+                  <div class="reel-bar flex-1 bg-indigo-500 rounded-t-lg h-[96%]" style="animation-delay:0.36s"></div>
+                  <div class="reel-bar flex-1 bg-violet-500 rounded-t-lg h-[82%]" style="animation-delay:0.43s"></div>
+                </div>
+                <div class="text-[11px] text-slate-400 font-semibold">任务规划 · 精力跟踪 · 一目了然</div>
+              </div>
+            </div>
+          </div>`;
+      } else if (idx === 2) {
+        sceneContent.innerHTML = `
+          <div class="scene-enter w-full max-w-4xl mx-auto">
+            <div class="text-xs font-extrabold tracking-[0.22em] text-emerald-600 dark:text-emerald-300 mb-2">03 / 生活与公益</div>
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mb-9">有序生活，也<span class="grad-text">关心世界</span></h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+              <div class="reel-card reel-fan-1 rounded-2xl p-4 text-left">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-400 text-white flex items-center justify-center text-lg font-bold mb-3">🏠</div>
+                <div class="font-extrabold text-base text-slate-900 dark:text-white">生活小管家</div>
+                <div class="text-xs text-slate-500 mt-1">作息打卡、宿舍备忘与日常开销小记</div>
+              </div>
+              <div class="reel-card reel-fan-2 rounded-2xl p-5 text-left ring-2 ring-cyan-400/60" style="animation-delay:0.1s">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-400 text-white flex items-center justify-center text-xl font-bold mb-3">💧</div>
+                <div class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-700 mb-1">公益专题</div>
+                <div class="font-extrabold text-lg text-slate-900 dark:text-white">节约用水公益宣传</div>
+                <div class="text-xs text-slate-500 mt-1">珍惜每一滴水 · 绿色校园互动页</div>
+              </div>
+              <div class="reel-card reel-fan-3 rounded-2xl p-4 text-left" style="animation-delay:0.18s">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-400 text-white flex items-center justify-center text-lg font-bold mb-3">💰</div>
+                <div class="font-extrabold text-base text-slate-900 dark:text-white">双版本班费账本</div>
+                <div class="text-xs text-slate-500 mt-1">新版汇总 + 经典明细，收支透明公开</div>
+              </div>
+            </div>
+          </div>`;
+      } else if (idx === 3) {
+        sceneContent.innerHTML = `
+          <div class="scene-enter w-full max-w-3xl mx-auto">
+            <div class="text-xs font-extrabold tracking-[0.22em] text-pink-600 dark:text-pink-300 mb-2">04 / 社团与人文</div>
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mb-7">记录<span class="grad-text">青春、城市与自己</span></h2>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-4">
+              <div class="sm:col-span-3 reel-card reel-float-l rounded-2xl p-6 text-left bg-gradient-to-br from-cyan-50 via-white to-blue-50">
+                <span class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 text-[11px] font-bold">城市风物志 · 最新上线</span>
+                <div class="text-4xl font-black text-slate-900 dark:text-white mt-3 tracking-wide">扬州记</div>
+                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2">烟花三月 · 水韵风光、人文见闻与精致图文排版</div>
+              </div>
+              <div class="sm:col-span-2 flex flex-col gap-4">
+                <div class="reel-card reel-float-r rounded-2xl p-4 text-left flex-1" style="animation-delay:0.1s">
+                  <div class="text-sm font-extrabold text-violet-700 dark:text-violet-300">🎪 社团报名云</div>
+                  <div class="text-[11px] text-slate-500 mt-1">在线浏览与云端招新报名</div>
+                </div>
+                <div class="reel-card reel-float-r rounded-2xl p-4 text-left flex-1" style="animation-delay:0.2s">
+                  <div class="text-sm font-extrabold text-pink-600 dark:text-pink-300">🪪 个人自我介绍</div>
+                  <div class="text-[11px] text-slate-500 mt-1">专属数字名片与作品亮点</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        const tiles = [
+          ["工院英语伴学", "from-rose-500 to-orange-400", "📚"],
+          ["大学生存看板", "from-sky-500 to-indigo-500", "📊"],
+          ["生活小管家", "from-emerald-500 to-teal-400", "🏠"],
+          ["班费管理新版", "from-amber-500 to-orange-400", "💰"],
+          ["班级班费明细", "from-yellow-500 to-amber-500", "🧾"],
+          ["社团报名云", "from-violet-500 to-purple-500", "🎪"],
+          ["扬州记", "from-cyan-500 to-blue-500", "🌸"],
+          ["个人自我介绍", "from-pink-500 to-rose-400", "🪪"],
+          ["节约用水公益", "from-sky-500 to-cyan-400", "💧"],
+        ];
+        sceneContent.innerHTML = `
+          <div class="scene-enter w-full max-w-2xl mx-auto">
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mb-2">
+              <span class="grad-text">9 个作品</span>，全员就绪
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mb-6 font-medium">正在开启校园数字总导航门户…</p>
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+              ${tiles.map((t, i) => `
+                <div class="reel-card reel-pop rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center gap-1.5" style="animation-delay:${i * 75}ms">
+                  <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br ${t[1]} text-white flex items-center justify-center text-lg shadow-md">${t[2]}</div>
+                  <div class="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 truncate w-full">${t[0]}</div>
+                </div>`).join("")}
+            </div>
+          </div>`;
+      }
+    }
+
+    function updateIntroUI() {
+      const pct = Math.min(100, (introElapsed / INTRO_DURATION) * 100);
+      timelineFill.style.width = `${pct}%`;
+      introTimeEl.textContent = `${fmtTime(introElapsed)} / 00:15`;
+      if (!usingCustomVideo) {
+        const idx = Math.min(SCENES.length - 1, Math.floor(introElapsed / 3));
+        renderScene(idx);
+      }
+    }
+
+    function closeIntro() {
+      introPlaying = false;
+      if (introRaf) cancelAnimationFrame(introRaf);
+      if (usingCustomVideo) customVideo.pause();
+      introOverlay.classList.add("hidden-intro");
+    }
+
+    function openIntro(restart = true) {
+      introOverlay.classList.remove("hidden-intro");
+      if (restart) {
+        introElapsed = 0;
+        activeSceneIdx = -1;
+        if (usingCustomVideo) {
+          customVideo.currentTime = 0;
+          customVideo.play().catch(() => {});
+        }
+      }
+      introPlaying = true;
+      introLastTs = null;
+      setPlayIcon(true);
+      if (introRaf) cancelAnimationFrame(introRaf);
+      introRaf = requestAnimationFrame(tickIntro);
+    }
+
+    function setPlayIcon(playing) {
+      const btn = document.getElementById("btn-play-pause");
+      btn.innerHTML = `<i data-lucide="${playing ? "pause" : "play"}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function tickIntro(ts) {
+      if (!introPlaying) return;
+      if (usingCustomVideo) {
+        introElapsed = Math.min(INTRO_DURATION, customVideo.currentTime || 0);
+        updateIntroUI();
+        if (customVideo.ended || introElapsed >= INTRO_DURATION) {
+          closeIntro();
+          return;
+        }
+      } else {
+        if (introLastTs === null) introLastTs = ts;
+        const dt = Math.min(0.1, (ts - introLastTs) / 1000);
+        introLastTs = ts;
+        introElapsed += dt;
+        if (introElapsed >= INTRO_DURATION) {
+          introElapsed = INTRO_DURATION;
+          updateIntroUI();
+          closeIntro();
+          return;
+        }
+        updateIntroUI();
+      }
+      drawIntroCanvas(ts * 0.001);
+      introRaf = requestAnimationFrame(tickIntro);
+    }
+
+    // Flowing Luminous Ribbon & Soft Orbs Canvas (clean studio look)
+    const canvas = document.getElementById("intro-canvas");
+    const ctx = canvas.getContext("2d");
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    function drawIntroCanvas(t = 0) {
+      const w = canvas.width, h = canvas.height;
+      const isDark = document.documentElement.classList.contains("dark");
+      ctx.clearRect(0, 0, w, h);
+
+      // Soft shifting radial light orbs tied to chapter
+      const palettes = [
+        ["#60a5fa", "#f472b6", "#fde047"],
+        ["#818cf8", "#38bdf8", "#c084fc"],
+        ["#34d399", "#22d3ee", "#fbbf24"],
+        ["#f472b6", "#38bdf8", "#a78bfa"],
+        ["#6366f1", "#ec4899", "#2dd4bf"],
+      ];
+      const pal = palettes[Math.max(0, activeSceneIdx)] || palettes[0];
+      pal.forEach((col, i) => {
+        const cx = w * (0.25 + 0.25 * i) + Math.sin(t * 0.65 + i * 2.1) * 90;
+        const cy = h * (0.35 + (i % 2) * 0.3) + Math.cos(t * 0.55 + i * 1.7) * 70;
+        const r = Math.min(w, h) * 0.42;
+        const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+        g.addColorStop(0, col + (isDark ? "30" : "38"));
+        g.addColorStop(1, "transparent");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      });
+
+      // Flowing silk wave ribbons
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 24) {
+          const y = h * (0.5 + k * 0.14) + Math.sin(x * 0.004 + t * (1.1 + k * 0.3) + k * 2) * 52;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = pal[k] + (isDark ? "44" : "55");
+        ctx.lineWidth = k === 0 ? 2.5 : 1.5;
+        ctx.stroke();
+      }
+    }
+
+    // Event Bindings
+    document.getElementById("btn-skip-intro").addEventListener("click", closeIntro);
+    document.getElementById("btn-enter-now").addEventListener("click", closeIntro);
+    document.getElementById("btn-replay-intro").addEventListener("click", () => openIntro(true));
+
+    document.getElementById("btn-play-pause").addEventListener("click", () => {
+      introPlaying = !introPlaying;
+      setPlayIcon(introPlaying);
+      if (usingCustomVideo) {
+        introPlaying ? customVideo.play().catch(() => {}) : customVideo.pause();
+      }
+      if (introPlaying) {
+        introLastTs = null;
+        introRaf = requestAnimationFrame(tickIntro);
+      }
+    });
+    document.getElementById("btn-restart-intro").addEventListener("click", () => openIntro(true));
+
+    document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      customVideo.muted = !soundEnabled;
+      const btn = document.getElementById("btn-sound-toggle");
+      btn.innerHTML = `<i data-lucide="${soundEnabled ? "volume-2" : "volume-x"}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+      if (soundEnabled) playChime(523.25);
+    });
+
+    document.getElementById("timeline-track").addEventListener("click", e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      introElapsed = ratio * INTRO_DURATION;
+      if (usingCustomVideo && customVideo.duration) {
+        customVideo.currentTime = Math.min(customVideo.duration, introElapsed);
+      }
+      activeSceneIdx = -1;
+      updateIntroUI();
+    });
+
+    document.getElementById("intro-file-input").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      customVideo.src = url;
+      customVideo.muted = !soundEnabled;
+      customVideo.classList.remove("hidden");
+      sceneContent.classList.add("hidden");
+      usingCustomVideo = true;
+      introChapterEl.textContent = "自定义视频";
+      openIntro(true);
+      showToast("已加载自定义开场视频");
+    });
+
+    const searchInput = document.getElementById("search-input");
+    searchInput.addEventListener("input", e => {
+      state.search = e.target.value;
+      renderCards();
+    });
+    document.getElementById("btn-clear-search").addEventListener("click", () => {
+      state.search = "";
+      searchInput.value = "";
+      renderCards();
+      searchInput.focus();
+    });
+    document.querySelectorAll(".kw-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const kw = btn.dataset.kw || "";
+        state.search = kw;
+        state.activeCat = "全部";
+        searchInput.value = kw;
+        renderTabs();
+        renderCards();
+      });
+    });
+
+    document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      if (window.lucide) lucide.createIcons();
+    });
+
+    const modal = document.getElementById("add-modal");
+    const openModal = () => modal.classList.remove("hidden");
+    const closeModal = () => modal.classList.add("hidden");
+    document.getElementById("btn-open-add").addEventListener("click", openModal);
+    document.getElementById("btn-add-from-note").addEventListener("click", openModal);
+    document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+    document.getElementById("btn-cancel-modal").addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+    document.getElementById("add-site-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("new-title").value.trim();
+      const url = document.getElementById("new-url").value.trim();
+      const category = document.getElementById("new-category").value;
+      const desc = document.getElementById("new-desc").value.trim() || "自定义添加的校园网页入口。";
+      if (!title || !url) return;
+      state.customSites.push({
+        id: "custom_" + Date.now(),
+        title,
+        file: url.split("/").pop() || "自定义页面",
+        url,
+        category,
+        icon: "globe",
+        gradient: "from-indigo-500 to-fuchsia-500",
+        tag: "新增入口",
+        desc
+      });
+      saveJSON(STORAGE_CUSTOM, state.customSites);
+      e.target.reset();
+      closeModal();
+      state.activeCat = "全部";
+      renderTabs();
+      renderCards();
+      showToast(`已添加「${title}」`);
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      renderTabs();
+      renderCards();
+      if (window.lucide) lucide.createIcons();
+      introRaf = requestAnimationFrame(tickIntro);
+    });
+  </script>
+</body>
+</html>
